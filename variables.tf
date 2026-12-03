@@ -42,6 +42,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.security_center_assessment_policies : (
+        v.severity == null || (contains(["High", "Low", "Medium"], v.severity))
+      )
+    ])
+    error_message = "must be one of: High, Low, Medium"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.security_center_assessment_policies : (
+        v.categories == null || (alltrue([for x in v.categories : contains(["Unknown", "Compute", "Data", "IdentityAndAccess", "IoT", "Networking"], x)]))
+      )
+    ])
+    error_message = "must be one of: Unknown, Compute, Data, IdentityAndAccess, IoT, Networking"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.security_center_assessment_policies : (
+        v.implementation_effort == null || (contains(["High", "Low", "Moderate"], v.implementation_effort))
+      )
+    ])
+    error_message = "must be one of: High, Low, Moderate"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.security_center_assessment_policies : (
         v.remediation_description == null || (length(v.remediation_description) > 0)
       )
     ])
@@ -55,6 +79,13 @@ EOT
     ])
     error_message = "must be one of: AccountBreach, DataExfiltration, DataSpillage, MaliciousInsider, ElevationOfPrivilege, ThreatResistance, MissingCoverage, DenialOfService"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.security_center_assessment_policies : (
+        v.user_impact == null || (contains(["High", "Low", "Moderate"], v.user_impact))
+      )
+    ])
+    error_message = "must be one of: High, Low, Moderate"
+  }
 }
 
